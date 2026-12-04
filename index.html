@@ -116,8 +116,9 @@ th{background:#f3f6f9;color:#40566b;font-size:12px;text-transform:uppercase}
   </table>
   <div id="total-geral" class="total-geral"></div>
   <p class="note">
-    Regra aplicada: até 6,50 m → peça única; acima de 6,50 m → dividido em peças com medida instalada de até 6,50 m.
-    Cada emenda acrescenta 10 cm ao comprimento de corte da peça emendada (a peça física pode chegar a 6,60 m).
+    Regra aplicada: até 6,50 m → peça única; acima de 6,50 m → dividido em partes iguais, sempre com o menor número de peças.
+    Cada emenda acrescenta 10 cm ao comprimento de corte da peça emendada.
+    Nenhuma peça cortada ultrapassa 6,50 m.
     Os cortes abaixo são por unidade; o total geral considera a quantidade.
   </p>
 </section>
@@ -143,26 +144,38 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 
 /* ====== REGRA DE CORTES ======
    - Até 6,50 m: peça única.
-   - Acima de 6,50 m: divide em peças com medida instalada de até 6,50 m.
+   - Acima de 6,50 m: menor número de peças possível, dividindo igualmente.
    - Cada emenda soma 10 cm ao comprimento de corte da peça emendada
      (peças 2, 3, 4...). A peça 1 não recebe emenda.
+   - Nenhuma peça física (corte) ultrapassa 6,50 m.
    ================================= */
 const MAX_PECA = 6.50;
 const EMENDA   = 0.10;
 
 function calcularCortes(L){
-  if (L <= MAX_PECA + 1e-9){
+  const MAX = Math.round(MAX_PECA * 100);   // 650 cm
+  const EM  = Math.round(EMENDA * 100);     // 10 cm
+  const Lcm = Math.round(L * 100);
+
+  // Até 6,50 m: peça única
+  if (Lcm <= MAX){
     return [{inst:L, cut:L, emenda:false}];
   }
-  // Nº mínimo de peças: cada peça instalada <= 6,50
-  const n = Math.ceil(L / MAX_PECA - 1e-9);
+
+  // Menor nº de peças: a 1ª aceita até 650 cm; as demais, até 640 cm instalados (+10 de emenda = 650)
+  let n = 2;
+  while (MAX + (n - 1) * (MAX - EM) < Lcm) n++;
+
+  // Material total a cortar = medida + 10 cm por emenda, dividido igualmente
+  const total = Lcm + EM * (n - 1);
+  const base  = Math.floor(total / n);
+  const resto = total - base * n;           // centímetros que sobram, distribuídos 1 cm por peça
+
   const pieces = [];
-  let restante = L;
   for (let i = 0; i < n; i++){
-    const inst = Math.min(MAX_PECA, restante);
-    restante -= inst;
-    const cut = (i === 0) ? inst : inst + EMENDA;
-    pieces.push({inst, cut, emenda: i > 0});
+    const cutCm  = base + (i < resto ? 1 : 0);
+    const instCm = (i === 0) ? cutCm : cutCm - EM;
+    pieces.push({inst: instCm / 100, cut: cutCm / 100, emenda: i > 0});
   }
   return pieces;
 }
