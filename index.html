@@ -3,588 +3,304 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Game Library</title>
+<title>Medidas para Fabricação | Luiz Calhas</title>
 <style>
-  :root{
-    --bg:#0b0d12;
-    --bg-soft:#10141d;
-    --card:#151a24;
-    --border:#232a38;
-    --txt:#e8ecf5;
-    --muted:#8b95a9;
-    --accent:#7c5cff;
-    --accent-2:#22d3ee;
-    --radius:16px;
-  }
+:root{--azul:#123b63;--azul2:#1d5b91;--fundo:#f2f5f8;--borda:#dce3ea;--texto:#1d2935}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--fundo);font-family:Arial,Helvetica,sans-serif;color:var(--texto)}
+.container{max-width:850px;margin:auto;background:#fff;border-radius:14px;padding:24px;box-shadow:0 5px 24px #172b3d12}
+header{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--azul);padding-bottom:16px;margin-bottom:22px}
+.logo{width:54px;height:54px;border-radius:12px;background:var(--azul);color:white;display:grid;place-items:center;font-size:25px;font-weight:bold}
+h1{font-size:22px;margin:0;color:var(--azul)}
+.sub{margin:5px 0 0;color:#667788;font-size:13px}
+h2{font-size:16px;color:var(--azul);margin:0 0 14px}
+.section{border:1px solid var(--borda);border-radius:10px;padding:17px;margin-bottom:18px;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:7px;font:inherit;background:#fff}
+textarea{resize:vertical;min-height:72px}
+.full{grid-column:1/-1}
+.addrow{display:grid;grid-template-columns:1.2fr 1fr .8fr auto;gap:9px;align-items:end}
+.item-observacao{margin-top:12px}
+.item-observacao textarea{min-height:58px}
+button{border:0;border-radius:7px;padding:11px 15px;font-weight:bold;cursor:pointer;font-size:14px}
+.primary{background:var(--azul);color:white}
+.primary:hover{background:var(--azul2)}
+.secondary{background:#e8eef4;color:var(--azul)}
+.danger{background:#fff0f0;color:#b42318;padding:7px 10px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{padding:11px 9px;border-bottom:1px solid var(--borda);text-align:left;font-size:14px}
+th{background:#f3f6f9;color:#40566b;font-size:12px;text-transform:uppercase}
+.empty{text-align:center;color:#7b8794;padding:22px}
+.note{font-size:12px;color:#697887;margin:8px 0 0}
+.footer{font-size:12px;color:#7b8794;text-align:center;margin-top:20px}
 
-  *{box-sizing:border-box;}
+/* Sugestão de cortes */
+.cortes-table td small{color:#7b8794;font-size:11px;font-weight:normal}
+.cortes-table tr.total-row td{background:#f3f6f9;border-top:2px solid #b8c9d9;border-bottom:2px solid #b8c9d9;font-weight:bold}
+.total-geral{margin-top:12px;padding:12px 14px;background:#eaf2fa;border:1px solid #d4e3f1;border-radius:8px;font-size:14px;color:var(--azul);display:none}
+.total-geral strong{font-size:15px}
 
-  html,body{height:100%;}
-
-  body{
-    margin:0;
-    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-    background:
-      radial-gradient(900px 500px at 15% -10%, rgba(124,92,255,.18), transparent 60%),
-      radial-gradient(800px 500px at 95% 0%, rgba(34,211,238,.12), transparent 55%),
-      var(--bg);
-    background-attachment:fixed;
-    color:var(--txt);
-    min-height:100vh;
-  }
-
-  /* ---------- HEADER ---------- */
-  header{
-    position:sticky;
-    top:0;
-    z-index:20;
-    display:flex;
-    align-items:center;
-    gap:18px;
-    flex-wrap:wrap;
-    padding:16px 24px;
-    background:rgba(11,13,18,.75);
-    backdrop-filter:blur(14px);
-    -webkit-backdrop-filter:blur(14px);
-    border-bottom:1px solid var(--border);
-  }
-
-  .logo{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    font-weight:800;
-    font-size:1.15rem;
-    letter-spacing:.5px;
-    white-space:nowrap;
-  }
-
-  .logo .dot{
-    width:10px;height:10px;border-radius:50%;
-    background:linear-gradient(135deg,var(--accent),var(--accent-2));
-    box-shadow:0 0 14px var(--accent);
-  }
-
-  .logo span{
-    background:linear-gradient(135deg,#fff, #b9b3ff);
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-  }
-
-  .search-wrap{
-    position:relative;
-    flex:1;
-    min-width:220px;
-    max-width:480px;
-    margin-left:auto;
-  }
-
-  .search-wrap svg{
-    position:absolute;
-    left:14px;top:50%;
-    transform:translateY(-50%);
-    opacity:.5;
-    pointer-events:none;
-  }
-
-  #busca{
-    width:100%;
-    padding:12px 16px 12px 42px;
-    border-radius:12px;
-    border:1px solid var(--border);
-    background:var(--bg-soft);
-    color:var(--txt);
-    font-size:.92rem;
-    font-family:inherit;
-    outline:none;
-    transition:.2s;
-  }
-
-  #busca::placeholder{color:var(--muted);}
-
-  #busca:focus{
-    border-color:var(--accent);
-    box-shadow:0 0 0 3px rgba(124,92,255,.18);
-  }
-
-  /* ---------- CONTEÚDO ---------- */
-  main{
-    padding:26px 24px 60px;
-    max-width:1600px;
-    margin:0 auto;
-  }
-
-  .section-head{
-    display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    gap:12px;
-    margin-bottom:18px;
-    flex-wrap:wrap;
-  }
-
-  .section-head h2{
-    margin:0;
-    font-size:1.05rem;
-    font-weight:700;
-    letter-spacing:.3px;
-  }
-
-  .count{
-    font-size:.8rem;
-    color:var(--muted);
-    background:var(--bg-soft);
-    border:1px solid var(--border);
-    padding:4px 10px;
-    border-radius:999px;
-  }
-
-  /* ---------- GRID ---------- */
-  .grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(165px, 1fr));
-    gap:18px;
-  }
-
-  .card{
-    all:unset;
-    cursor:pointer;
-    display:flex;
-    flex-direction:column;
-    border-radius:var(--radius);
-    background:var(--card);
-    border:1px solid var(--border);
-    overflow:hidden;
-    transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
-    position:relative;
-  }
-
-  .card:hover,
-  .card:focus-visible{
-    transform:translateY(-6px);
-    border-color:rgba(124,92,255,.65);
-    box-shadow:0 14px 34px -12px rgba(124,92,255,.55);
-  }
-
-  .card:active{transform:translateY(-2px);}
-
-  .cover{
-    position:relative;
-    aspect-ratio:3/4;
-    background:linear-gradient(135deg,#1d2331,#2a2140 60%,#1a2c38);
-    overflow:hidden;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-  }
-
-  .cover img{
-    position:absolute;
-    inset:0;
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    transition:transform .35s ease, filter .35s ease;
-  }
-
-  .card:hover .cover img{
-    transform:scale(1.07);
-    filter:brightness(.72);
-  }
-
-  .fallback{
-    font-size:2.6rem;
-    font-weight:800;
-    color:rgba(255,255,255,.18);
-    user-select:none;
-  }
-
-  .play{
-    position:absolute;
-    inset:0;
-    display:grid;
-    place-items:center;
-    opacity:0;
-    transition:opacity .25s ease;
-    z-index:2;
-  }
-
-  .play i{
-    width:54px;height:54px;
-    border-radius:50%;
-    display:grid;
-    place-items:center;
-    background:linear-gradient(135deg,var(--accent),var(--accent-2));
-    box-shadow:0 8px 24px rgba(124,92,255,.5);
-    color:#fff;
-    font-style:normal;
-    font-size:1rem;
-    padding-left:3px;
-  }
-
-  .card:hover .play{opacity:1;}
-
-  .info{
-    padding:11px 12px 13px;
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-  }
-
-  .info h3{
-    margin:0;
-    font-size:.86rem;
-    font-weight:600;
-    line-height:1.3;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-  }
-
-  .tag{
-    align-self:flex-start;
-    font-size:.66rem;
-    text-transform:uppercase;
-    letter-spacing:.6px;
-    font-weight:700;
-    color:#b9b3ff;
-    background:rgba(124,92,255,.14);
-    border:1px solid rgba(124,92,255,.28);
-    padding:2px 8px;
-    border-radius:999px;
-  }
-
-  .empty{
-    grid-column:1/-1;
-    text-align:center;
-    color:var(--muted);
-    padding:60px 0;
-    font-size:.95rem;
-  }
-
-  /* ---------- MODAL / EMBED ---------- */
-  .modal{
-    position:fixed;
-    inset:0;
-    z-index:100;
-    display:none;
-    flex-direction:column;
-    background:rgba(6,8,12,.92);
-    backdrop-filter:blur(8px);
-    -webkit-backdrop-filter:blur(8px);
-  }
-
-  .modal.aberto{display:flex;}
-
-  .modal-bar{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:10px 14px;
-    background:rgba(16,20,29,.9);
-    border-bottom:1px solid var(--border);
-    flex-shrink:0;
-  }
-
-  .modal-bar .titulo{
-    font-size:.9rem;
-    font-weight:600;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    flex:1;
-    min-width:0;
-  }
-
-  .btn-ico{
-    all:unset;
-    cursor:pointer;
-    width:38px;height:38px;
-    display:grid;
-    place-items:center;
-    border-radius:10px;
-    border:1px solid var(--border);
-    background:var(--bg-soft);
-    color:var(--txt);
-    font-size:.95rem;
-    transition:.18s;
-    flex-shrink:0;
-  }
-
-  .btn-ico:hover{
-    background:#1d2432;
-    border-color:var(--accent);
-    color:#fff;
-  }
-
-  .btn-ico.fechar:hover{
-    background:#e5484d;
-    border-color:#e5484d;
-  }
-
-  .modal-body{
-    position:relative;
-    flex:1;
-    min-height:0;
-    background:#000;
-  }
-
-  #frame{
-    width:100%;
-    height:100%;
-    border:0;
-    display:block;
-    background:#000;
-  }
-
-  .loader{
-    position:absolute;
-    inset:0;
-    display:grid;
-    place-items:center;
-    background:#080a0f;
-    pointer-events:none;
-    opacity:0;
-    transition:opacity .3s;
-    z-index:2;
-  }
-
-  .loader.ativo{opacity:1;}
-
-  .spinner{
-    width:44px;height:44px;
-    border-radius:50%;
-    border:3px solid rgba(255,255,255,.12);
-    border-top-color:var(--accent);
-    border-right-color:var(--accent-2);
-    animation:spin .8s linear infinite;
-  }
-
-  @keyframes spin{to{transform:rotate(360deg);}}
-
-  /* ---------- RESPONSIVO ---------- */
-  @media (max-width:640px){
-    header{padding:12px 14px;gap:12px;}
-    main{padding:18px 14px 50px;}
-    .grid{grid-template-columns:repeat(auto-fill, minmax(132px,1fr)); gap:12px;}
-    .logo{font-size:1rem;}
-    .modal-bar .titulo{font-size:.8rem;}
-  }
+@media(max-width:620px){body{padding:10px}.container{padding:15px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.addrow{grid-template-columns:1fr 1fr}.addrow button{grid-column:1/-1}header{align-items:flex-start}}
+@media print{body{padding:0;background:white}.container{box-shadow:none;max-width:none;padding:0}.no-print{display:none!important}.section{break-inside:avoid}header{margin-bottom:14px}input,textarea{border:0;padding:3px 0}th,td{padding:8px}.footer{margin-top:30px}.total-geral{background:#fff;border:1px solid #ccc}}
 </style>
 </head>
 <body>
-
+<div class="container">
 <header>
-  <div class="logo"><span class="dot"></span><span>GAME LIBRARY</span></div>
-
-  <div class="search-wrap">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-      <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
-    </svg>
-    <input id="busca" type="search" placeholder="Buscar jogo..." autocomplete="off">
-  </div>
+  <div class="logo">LC</div>
+  <div><h1>LUIZ CALHAS</h1><p class="sub">Ficha de medidas para fabricação</p></div>
 </header>
 
-<main>
-  <div class="section-head">
-    <h2>Todos os jogos</h2>
-    <span class="count" id="contador">0 jogos</span>
+<section class="section">
+  <h2>1. Dados do cliente</h2>
+  <div class="grid">
+    <div><label for="cliente">Nome do cliente</label><input id="cliente" type="text" placeholder="Nome completo"></div>
+    <div><label for="telefone">Telefone</label><input id="telefone" type="tel" placeholder="(00) 00000-0000"></div>
+    <div class="full"><label for="endereco">Endereço / Local da obra</label><input id="endereco" type="text" placeholder="Rua, número, bairro ou referência"></div>
   </div>
+</section>
 
-  <div class="grid" id="grid"></div>
-</main>
-
-<!-- ===== MODAL DE EMBED ===== -->
-<div class="modal" id="modal">
-  <div class="modal-bar">
-    <div class="titulo" id="modalTitulo">Jogo</div>
-
-    <button class="btn-ico" id="btnRecarregar" title="Recarregar">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
-      </svg>
-    </button>
-
-    <button class="btn-ico" id="btnNovaAba" title="Abrir em nova aba">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/>
-      </svg>
-    </button>
-
-    <button class="btn-ico" id="btnTelaCheia" title="Tela cheia">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/>
-        <path d="M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/>
-      </svg>
-    </button>
-
-    <button class="btn-ico fechar" id="btnFechar" title="Fechar (Esc)">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-        <path d="M18 6 6 18M6 6l12 12"/>
-      </svg>
-    </button>
+<section class="section no-print">
+  <h2>2. Adicionar medidas</h2>
+  <div class="addrow">
+    <div>
+      <label for="tipo">Material</label>
+      <select id="tipo">
+        <option value="Calha cocho 60 cm">Calha cocho 60 cm</option>
+        <option value="Rufo 25 cm">Rufo 25 cm</option>
+      </select>
+    </div>
+    <div>
+      <label for="comprimento">Comprimento (metros)</label>
+      <input id="comprimento" type="number" min="0.01" step="0.01" placeholder="Ex.: 3,50">
+    </div>
+    <div>
+      <label for="quantidade">Quantidade</label>
+      <input id="quantidade" type="number" min="1" step="1" value="1">
+    </div>
+    <button class="primary" type="button" onclick="adicionar()">+ Adicionar</button>
   </div>
-
-  <div class="modal-body">
-    <div class="loader ativo" id="loader"><div class="spinner"></div></div>
-    <iframe id="frame"
-            title="Jogo"
-            allowfullscreen
-            allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; clipboard-read; clipboard-write; encrypted-media"
-            referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <div class="item-observacao">
+    <label for="observacaoItem">Observação deste item (opcional)</label>
+    <textarea id="observacaoItem" placeholder="Ex.: lado direito, corte em 45°, medida referente aos fundos..."></textarea>
   </div>
+  <p class="note">A observação será vinculada somente a este item. Informe o comprimento de cada peça e quantas peças terão essa mesma medida. Não há preços ou cálculos de orçamento.</p>
+</section>
+
+<section class="section">
+  <h2>3. Lista de medidas</h2>
+  <table>
+    <thead><tr><th>Material</th><th>Comprimento</th><th>Qtd.</th><th>Observação do item</th><th class="no-print">Ação</th></tr></thead>
+    <tbody id="lista"><tr><td colspan="5" class="empty">Nenhuma medida adicionada.</td></tr></tbody>
+  </table>
+  <div class="note" id="contagem">0 itens na lista</div>
+</section>
+
+<section class="section">
+  <h2>4. Sugestão de cortes</h2>
+  <table class="cortes-table">
+    <thead>
+      <tr>
+        <th>Material</th>
+        <th>Medida original</th>
+        <th>Qtd.</th>
+        <th>Sugestão de cortes</th>
+        <th>Comprimento</th>
+      </tr>
+    </thead>
+    <tbody id="cortes-body">
+      <tr><td colspan="5" class="empty">Nenhuma medida adicionada.</td></tr>
+    </tbody>
+  </table>
+  <div id="total-geral" class="total-geral"></div>
+  <p class="note">
+    Regra aplicada: até 6,50 m → peça única; acima de 6,50 m → dividido em peças com medida instalada de até 6,50 m.
+    Cada emenda acrescenta 10 cm ao comprimento de corte da peça emendada (a peça física pode chegar a 6,60 m).
+    Os cortes abaixo são por unidade; o total geral considera a quantidade.
+  </p>
+</section>
+
+<section class="section">
+  <h2>5. Observações para fabricação</h2>
+  <textarea id="observacoes" placeholder="Ex.: informar lado, sentido, recortes, emendas ou qualquer detalhe importante."></textarea>
+</section>
+
+<div class="actions no-print">
+  <button class="primary" type="button" onclick="window.print()">Imprimir / Salvar em PDF</button>
+  <button class="secondary" type="button" onclick="copiar()">Copiar lista</button>
+  <button class="secondary" type="button" onclick="limpar()">Limpar ficha</button>
+</div>
+<div class="footer">Luiz Calhas · Conferir todas as medidas antes de iniciar a fabricação.</div>
 </div>
 
 <script>
-/* =========================================================
-   👇 EDITE AQUI: ADICIONE SEUS JOGOS
-   ---------------------------------------------------------
-   titulo : nome que aparece no card
-   cover  : URL da imagem de capa (pode ser link externo ou local)
-   link   : URL que será carregada dentro do iframe (embed)
-   tag    : (opcional) categoria exibida abaixo do nome
-   ========================================================= */
-const JOGOS = [
-  {
-    titulo: "Underground 2 Revived",
-    cover:  "https://coverproject.sfo2.cdn.digitaloceanspaces.com/playstation_2/ps2_needforspeedunderground2_de.jpg",
-    link:   "https://nfsu2.xyz/",
-    tag:    "Ação"
-  },
-  {
-    titulo: "Nome do Jogo 2",
-    cover:  "https://via.placeholder.com/300x400/1d2331/22d3ee?text=COVER+2",
-    link:   "https://exemplo.com/jogo2",
-    tag:    "Puzzle"
-  },
-  {
-    titulo: "Nome do Jogo 3",
-    cover:  "https://via.placeholder.com/300x400/1d2331/7c5cff?text=COVER+3",
-    link:   "https://exemplo.com/jogo3",
-    tag:    "Corrida"
-  },
-  {
-    titulo: "Nome do Jogo 4",
-    cover:  "https://via.placeholder.com/300x400/1d2331/22d3ee?text=COVER+4",
-    link:   "https://exemplo.com/jogo4",
-    tag:    "Aventura"
+const itens=[];
+const $=id=>document.getElementById(id);
+function fmt(n){return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ====== REGRA DE CORTES ======
+   - Até 6,50 m: peça única.
+   - Acima de 6,50 m: divide em peças com medida instalada de até 6,50 m.
+   - Cada emenda soma 10 cm ao comprimento de corte da peça emendada
+     (peças 2, 3, 4...). A peça 1 não recebe emenda.
+   ================================= */
+const MAX_PECA = 6.50;
+const EMENDA   = 0.10;
+
+function calcularCortes(L){
+  if (L <= MAX_PECA + 1e-9){
+    return [{inst:L, cut:L, emenda:false}];
   }
-];
+  // Nº mínimo de peças: cada peça instalada <= 6,50
+  const n = Math.ceil(L / MAX_PECA - 1e-9);
+  const pieces = [];
+  let restante = L;
+  for (let i = 0; i < n; i++){
+    const inst = Math.min(MAX_PECA, restante);
+    restante -= inst;
+    const cut = (i === 0) ? inst : inst + EMENDA;
+    pieces.push({inst, cut, emenda: i > 0});
+  }
+  return pieces;
+}
 
-/* ================= LÓGICA (não precisa mexer) ================= */
+/* ====== ADICIONAR / REMOVER ====== */
+function adicionar(){
+  const tipo=$('tipo').value;
+  const comprimento=Number(String($('comprimento').value).replace(',','.'));
+  const quantidade=parseInt($('quantidade').value,10);
+  if(!Number.isFinite(comprimento)||comprimento<=0){alert('Informe um comprimento válido em metros.');$('comprimento').focus();return}
+  if(!Number.isInteger(quantidade)||quantidade<1){alert('Informe uma quantidade válida.');$('quantidade').focus();return}
+  const observacao=$('observacaoItem').value.trim();
+  itens.push({tipo,comprimento,quantidade,observacao});
+  $('comprimento').value='';
+  $('quantidade').value='1';
+  $('observacaoItem').value='';
+  render();
+  $('comprimento').focus();
+}
+function remover(i){itens.splice(i,1);render()}
 
-const grid       = document.getElementById('grid');
-const contador   = document.getElementById('contador');
-const busca      = document.getElementById('busca');
+/* ====== RENDER LISTA ====== */
+function render(){
+  const tbody=$('lista');
+  if(!itens.length){tbody.innerHTML='<tr><td colspan="5" class="empty">Nenhuma medida adicionada.</td></tr>'}
+  else tbody.innerHTML=itens.map((x,i)=>`<tr><td>${esc(x.tipo)}</td><td>${fmt(x.comprimento)} m</td><td>${x.quantidade}</td><td>${esc(x.observacao||'—')}</td><td class="no-print"><button class="danger" onclick="remover(${i})" type="button">Remover</button></td></tr>`).join('');
+  const total=itens.reduce((s,x)=>s+x.quantidade,0);
+  $('contagem').textContent=`${total} peça(s) cadastrada(s) em ${itens.length} linha(s)`;
+  renderCortes();
+}
 
-const modal      = document.getElementById('modal');
-const frame      = document.getElementById('frame');
-const loader     = document.getElementById('loader');
-const modalTit  = document.getElementById('modalTitulo');
+/* ====== RENDER SUGESTÃO DE CORTES ====== */
+function renderCortes(){
+  const tbody = $('cortes-body');
+  const totalDiv = $('total-geral');
 
-let jogoAtual = null;
-
-/* --- Renderizar os cards --- */
-function render(lista){
-  grid.innerHTML = '';
-  contador.textContent = lista.length + (lista.length === 1 ? ' jogo' : ' jogos');
-
-  if(!lista.length){
-    grid.innerHTML = '<p class="empty">Nenhum jogo encontrado.</p>';
+  if (!itens.length){
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">Nenhuma medida adicionada.</td></tr>';
+    totalDiv.style.display = 'none';
+    totalDiv.innerHTML = '';
     return;
   }
 
-  lista.forEach(jogo => {
-    const card = document.createElement('button');
-    card.className = 'card';
-    card.type = 'button';
+  let html = '';
+  let grandTotal = 0;
+  let totalPecas = 0;
 
-    card.innerHTML = `
-      <div class="cover">
-        <span class="fallback">${(jogo.titulo || '?').charAt(0).toUpperCase()}</span>
-        ${jogo.cover ? `<img src="${jogo.cover}" alt="${jogo.titulo}" loading="lazy" onerror="this.remove()">` : ''}
-        <div class="play"><i>▶</i></div>
-      </div>
-      <div class="info">
-        <h3>${jogo.titulo}</h3>
-        ${jogo.tag ? `<span class="tag">${jogo.tag}</span>` : ''}
-      </div>
-    `;
+  itens.forEach((x) => {
+    const cortes = calcularCortes(x.comprimento);
+    const perUnit = cortes.reduce((s,c)=>s+c.cut, 0);
+    const itemTotal = perUnit * x.quantidade;
+    grandTotal += itemTotal;
+    totalPecas += cortes.length * x.quantidade;
 
-    card.addEventListener('click', () => abrirJogo(jogo));
-    grid.appendChild(card);
+    const rowspan = cortes.length + 1;
+
+    cortes.forEach((c, i) => {
+      html += '<tr>';
+      if (i === 0){
+        html += `<td rowspan="${rowspan}">${esc(x.tipo)}</td>`;
+        html += `<td rowspan="${rowspan}">${fmt(x.comprimento)} m</td>`;
+        html += `<td rowspan="${rowspan}">${x.quantidade}</td>`;
+      }
+      const label = cortes.length === 1 ? 'Peça única' : `Peça ${i+1}`;
+      const notaEmenda = c.emenda ? ' <small>(c/ emenda)</small>' : '';
+      html += `<td>${label}</td>`;
+      html += `<td>${fmt(c.cut)} m${notaEmenda}</td>`;
+      html += '</tr>';
+    });
+
+    html += '<tr class="total-row">';
+    html += `<td>Total para fabricação${x.quantidade > 1 ? ' (por unidade)' : ''}</td>`;
+    html += `<td>${fmt(perUnit)} m</td>`;
+    html += '</tr>';
   });
+
+  tbody.innerHTML = html;
+  totalDiv.style.display = 'block';
+  totalDiv.innerHTML = `Total geral para fabricação: <strong>${fmt(grandTotal)} m</strong> em <strong>${totalPecas}</strong> peça(s) a cortar (já considerando a quantidade).`;
 }
 
-/* --- Abrir o jogo no embed --- */
-function abrirJogo(jogo){
-  jogoAtual = jogo;
-  modalTit.textContent = jogo.titulo;
-  loader.classList.add('ativo');
-  frame.src = jogo.link;
-  modal.classList.add('aberto');
-  document.body.style.overflow = 'hidden';
-}
+/* ====== TEXTO PARA CÓPIA ====== */
+function texto(){
+  const linhas=[];
+  linhas.push('LUIZ CALHAS - FICHA DE MEDIDAS');
+  linhas.push('Cliente: '+($('cliente').value||'Não informado'));
+  linhas.push('Telefone: '+($('telefone').value||'Não informado'));
+  linhas.push('Endereço: '+($('endereco').value||'Não informado'));
+  linhas.push('');
+  linhas.push('LISTA DE MEDIDAS');
+  if(!itens.length) linhas.push('Nenhuma medida adicionada.');
+  itens.forEach((x,i)=>{
+    linhas.push(`${i+1}. ${x.tipo} - ${fmt(x.comprimento)} m - Quantidade: ${x.quantidade}`);
+    if(x.observacao) linhas.push('   Observação: '+x.observacao);
+  });
 
-/* --- Fechar --- */
-function fecharModal(){
-  modal.classList.remove('aberto');
-  frame.src = 'about:blank';   // para o áudio/vídeo do jogo
-  document.body.style.overflow = '';
-  jogoAtual = null;
-  if(document.fullscreenElement) document.exitFullscreen?.();
-}
-
-/* --- Loader do iframe --- */
-frame.addEventListener('load', () => {
-  if(frame.src !== 'about:blank') loader.classList.remove('ativo');
-});
-
-/* --- Botões do modal --- */
-document.getElementById('btnFechar').addEventListener('click', fecharModal);
-
-document.getElementById('btnRecarregar').addEventListener('click', () => {
-  if(!jogoAtual) return;
-  loader.classList.add('ativo');
-  frame.src = jogoAtual.link;
-});
-
-document.getElementById('btnNovaAba').addEventListener('click', () => {
-  if(jogoAtual) window.open(jogoAtual.link, '_blank', 'noopener');
-});
-
-document.getElementById('btnTelaCheia').addEventListener('click', () => {
-  if(!document.fullscreenElement){
-    (modal.requestFullscreen || modal.webkitRequestFullscreen)?.call(modal);
+  linhas.push('');
+  linhas.push('SUGESTÃO DE CORTES');
+  if(!itens.length){
+    linhas.push('Nenhuma medida adicionada.');
   } else {
-    document.exitFullscreen?.();
+    let grandTotal = 0, totalPecas = 0;
+    itens.forEach((x,i)=>{
+      const cortes = calcularCortes(x.comprimento);
+      const perUnit = cortes.reduce((s,c)=>s+c.cut,0);
+      grandTotal += perUnit * x.quantidade;
+      totalPecas += cortes.length * x.quantidade;
+      linhas.push(`${i+1}. ${x.tipo} - ${fmt(x.comprimento)} m (Qtd: ${x.quantidade})`);
+      cortes.forEach((c,j)=>{
+        const label = cortes.length === 1 ? 'Peça única' : `Peça ${j+1}`;
+        linhas.push(`   ${label}: ${fmt(c.cut)} m${c.emenda ? ' (c/ emenda)' : ''}`);
+      });
+      linhas.push(`   Total para fabricação${x.quantidade>1?' (por unidade)':''}: ${fmt(perUnit)} m`);
+    });
+    linhas.push('');
+    linhas.push(`Total geral: ${fmt(grandTotal)} m em ${totalPecas} peça(s) a cortar.`);
   }
-});
 
-/* --- Fechar com ESC --- */
-document.addEventListener('keydown', e => {
-  if(e.key === 'Escape' && modal.classList.contains('aberto')) fecharModal();
-});
+  linhas.push('');
+  linhas.push('Observações: '+($('observacoes').value||'Nenhuma'));
+  return linhas.join('\n');
+}
 
-/* --- Clique no fundo escuro fecha --- */
-modal.addEventListener('click', e => {
-  if(e.target === modal) fecharModal();
-});
+async function copiar(){
+  try{await navigator.clipboard.writeText(texto());alert('Lista copiada.');}
+  catch(e){const t=document.createElement('textarea');t.value=texto();document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();alert('Lista copiada.')}
+}
 
-/* --- Busca em tempo real --- */
-busca.addEventListener('input', () => {
-  const termo = busca.value.toLowerCase().trim();
-  const filtrados = JOGOS.filter(j =>
-    j.titulo.toLowerCase().includes(termo) ||
-    (j.tag || '').toLowerCase().includes(termo)
-  );
-  render(filtrados);
-});
+function limpar(){
+  if(!confirm('Deseja apagar todos os dados desta ficha?'))return;
+  itens.length=0;
+  ['cliente','telefone','endereco','observacoes','comprimento','observacaoItem'].forEach(id=>$(id).value='');
+  $('quantidade').value='1';
+  render();
+}
 
-/* --- Inicia --- */
-render(JOGOS);
+$('comprimento').addEventListener('keydown',e=>{if(e.key==='Enter')adicionar()});
+render();
 </script>
-
 </body>
 </html>
